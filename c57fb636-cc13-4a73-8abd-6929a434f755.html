@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orçamentos Elétricos - App Android</title>
+    <meta name="description" content="Aplicativo Android para criação e gerenciamento de orçamentos elétricos">
+    <meta name="theme-color" content="#1e40af">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        /* Estilos específicos para aplicativo Android */
+        body {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            z-index: 1000;
+        }
+        
+        .nav-item {
+            flex: 1;
+            padding: 12px 8px;
+            text-align: center;
+            color: #6b7280;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item.active {
+            color: #1e40af;
+        }
+        
+        .nav-item i {
+            font-size: 1.25rem;
+            margin-bottom: 4px;
+        }
+        
+        .nav-item span {
+            font-size: 0.75rem;
+            display: block;
+        }
+        
+        .content-area {
+            padding-bottom: 80px;
+            min-height: 100vh;
+        }
+        
+        .fab {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: #1e40af;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3);
+            z-index: 100;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-aprovado {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .status-pendente {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-cancelado {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .swipe-action {
+            transform: translateX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .swipe-action.swiped {
+            transform: translateX(-80px);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#1e40af",
+                        secondary: "#3b82f6",
+                        accent: "#f59e0b",
+                        dark: "#1f2937"
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-gray-50 app-container">
+    <!-- Status Bar Simulada -->
+    <div class="bg-white px-4 py-2 flex justify-between items-center text-sm text-gray-600 border-b">
+        <div>9:41</div>
+        <div class="flex space-x-1">
+            <i class="fas fa-signal"></i>
+            <i class="fas fa-wifi"></i>
+            <i class="fas fa-battery-three-quarters"></i>
+        </div>
+    </div>
+
+    <!-- Header do App -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                        <i class="fas fa-bolt text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-lg font-bold text-dark">Orçamentos</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="text-gray-600">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="text-gray-600">
+                        <i class="fas fa-bell"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Área de Conteúdo Principal -->
+    <main class="content-area">
+        <!-- Dashboard Cards -->
+        <section class="p-4">
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div class="card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-xs">Orçamentos</p>
+                            <h3 class="text-xl font-bold text-dark">12</h3>
+                        </div>
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-file-invoice-dollar text-primary text-base"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-500 text-xs">Valor Total</p>
+                            <h3 class="text-xl font-bold text-dark">R$ 45K</h3>
+                        </div>
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-money-bill-wave text-green-600 text-base"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ações Rápidas -->
+            <div class="card">
+                <h2 class="text-lg font-bold text-dark mb-4">Ações Rápidas</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <button class="bg-primary text-white py-3 px-2 rounded-lg text-sm flex items-center justify-center space-x-2">
+                        <i class="fas fa-plus"></i>
+                        <span>Novo Orçamento</span>
+                    </button>
+                    <button class="bg-secondary text-white py-3 px-2 rounded-lg text-sm flex items-center justify-center space-x-2">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Novo Cliente</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lista de Orçamentos -->
+        <section class="p-4">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-dark">Orçamentos Recentes</h2>
+                <button class="text-primary text-sm font-medium">
+                    Ver Todos
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <!-- Item de Orçamento 1 -->
+                <div class="card swipe-action">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h3 class="font-semibold text-dark">#00123 - João Silva</h3>
+                            <p class="text-gray-500 text-sm">Instalação Elétrica Residencial</p>
+                        </div>
+                        <span class="status-badge status-aprovado">Aprovado</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-600">15/12/2024</span>
+                        <span class="font-bold text-dark">R$ 3.450,00</span>
+                    </div>
+                    <div class="flex justify-end space-x-2 mt-3 pt-3 border-t">
+                        <button class="text-primary text-sm">
+                            <i class="fas fa-edit mr-1"></i>Editar
+                        </button>
+                        <button class="text-green-600 text-sm">
+                            <i class="fas fa-download mr-1"></i>PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Item de Orçamento 2 -->
+                <div class="card swipe-action">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h3 class="font-semibold text-dark">#00124 - Maria Santos</h3>
+                            <p class="text-gray-500 text-sm">Manutenção Predial</p>
+                        </div>
+                        <span class="status-badge status-pendente">Pendente</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-600">16/12/2024</span>
+                        <span class="font-bold text-dark">R$ 5.780,00</span>
+                    </div>
+                    <div class="flex justify-end space-x-2 mt-3 pt-3 border-t">
+                        <button class="text-primary text-sm">
+                            <i class="fas fa-edit mr-1"></i>Editar
+                        </button>
+                        <button class="text-green-600 text-sm">
+                            <i class="fas fa-download mr-1"></i>PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Item de Orçamento 3 -->
+                <div class="card swipe-action">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h3 class="font-semibold text-dark">#00125 - Pedro Oliveira</h3>
+                            <p class="text-gray-500 text-sm">Projeto Elétrico</p>
+                        </div>
+                        <span class="status-badge status-pendente">Pendente</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-gray-600">17/12/2024</span>
+                        <span class="font-bold text-dark">R$ 2.150,00</span>
+                    </div>
+                    <div class="flex justify-end space-x-2 mt-3 pt-3 border-t">
+                        <button class="text-primary text-sm">
+                            <i class="fas fa-edit mr-1"></i>Editar
+                        </button>
+                        <button class="text-green-600 text-sm">
+                            <i class="fas fa-download mr-1"></i>PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Formulário de Novo Orçamento (Oculto por padrão) -->
+        <section id="novoOrcamento" class="p-4 hidden">
+            <div class="card">
+                <h2 class="text-lg font-bold text-dark mb-4">Novo Orçamento</h2>
+                
+                <form class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Cliente</label>
+                        <select class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                            <option>Selecione um cliente</option>
+                            <option>João Silva</option>
+                            <option>Maria Santos</option>
+                            <option>Pedro Oliveira</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Descrição</label>
+                        <textarea rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" placeholder="Descreva os serviços..."></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Data</label>
+                            <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Validade</label>
+                            <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-3 pt-4">
+                        <button type="button" class="flex-1 py-2 border border-gray-300 rounded-lg text-sm">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="flex-1 bg-primary text-white py-2 rounded-lg text-sm">
+                            Salvar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- FAB (Floating Action Button) -->
+    <div class="fab">
+        <i class="fas fa-plus text-xl"></i>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="flex">
+            <div class="nav-item active">
+                <i class="fas fa-home"></i>
+                <span>Início</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>Orçamentos</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-users"></i>
+                <span>Clientes</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-chart-bar"></i>
+                <span>Relatórios</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-cog"></i>
+                <span>Mais</span>
+            </div>
+        </div>
+    </nav>
+
+    <script>
+        // Dados do aplicativo
+        const appData = {
+            orcamentos: [
+                {
+                    id: 1,
+                    numero: "00123",
+                    cliente: "João Silva",
+                    descricao: "Instalação Elétrica Residencial",
+                    data: "15/12/2024",
+                    valor: "R$ 3.450,00",
+                    status: "aprovado"
+                },
+                {
+                    id: 2,
+                    numero: "00124",
+                    cliente: "Maria Santos",
+                    descricao: "Manutenção Predial",
+                    data: "16/12/2024",
+                    valor: "R$ 5.780,00",
+                    status: "pendente"
+                },
+                {
+                    id: 3,
+                    numero: "00125",
+                    cliente: "Pedro Oliveira",
+                    descricao: "Projeto Elétrico",
+                    data: "17/12/2024",
+                    valor: "R$ 2.150,00",
+                    status: "pendente"
+                }
+            ],
+            clientes: [
+                { id: 1, nome: "João Silva", telefone: "(11) 9999-8888" },
+                { id: 2, nome: "Maria Santos", telefone: "(11) 9999-7777" },
+                { id: 3, nome: "Pedro Oliveira", telefone: "(11) 9999-6666" }
+            ]
+        };
+
+        // Navegação entre abas
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // Remove classe active de todos os itens
+                document.querySelectorAll('.nav-item').forEach(nav => {
+                    nav.classList.remove('active');
+                });
+                // Adiciona classe active ao item clicado
+                this.classList.add('active');
+                
+                // Aqui você implementaria a troca de telas
+                const screenName = this.querySelector('span').textContent;
+                console.log('Navegando para:', screenName);
+            });
+        });
+
+        // FAB Action
+        document.querySelector('.fab').addEventListener('click', function() {
+            // Mostra formulário de novo orçamento
+            document.getElementById('novoOrcamento').classList.remove('hidden');
+            document.querySelector('main').scrollTo(0, 0);
+        });
+
+        // Swipe actions para os cards
+        let startX = 0;
+        let currentX = 0;
+        let currentElement = null;
+
+        document.querySelectorAll('.swipe-action').forEach(card => {
+            card.addEventListener('touchstart', function(e) {
+                startX = e.touches[0].clientX;
+                currentElement = this;
+            });
+
+            card.addEventListener('touchmove', function(e) {
+                if (!currentElement) return;
+                
+                currentX = e.touches[0].clientX;
+                const diff = startX - currentX;
+                
+                if (diff > 0) { // Swipe para esquerda
+                    this.style.transform = `translateX(-${Math.min(diff, 80)}px)`;
+                }
+            });
+
+            card.addEventListener('touchend', function(e) {
+                if (!currentElement) return;
+                
+                const diff = startX - currentX;
+                if (diff > 50) { // Swipe significativo
+                    this.classList.add('swiped');
+                    // Aqui você pode adicionar ações como excluir
+                    setTimeout(() => {
+                        if (confirm('Deseja excluir este orçamento?')) {
+                            this.remove();
+                        } else {
+                            this.classList.remove('swiped');
+                            this.style.transform = 'translateX(0)';
+                        }
+                    }, 300);
+                } else {
+                    this.style.transform = 'translateX(0)';
+                }
+                
+                currentElement = null;
+            });
+        });
+
+        // Prevenir zoom com double tap
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function (event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+
+        // Simular comportamento de app nativo
+        document.addEventListener('DOMContentLoaded', function() {
+            // Adiciona loading inicial
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
